@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Patron Sign In — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:480px;">
+    <div class="panel">
+      <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.3rem;">Patron Vault Access</div>
+      <h1 style="font-size:2.1rem;color:var(--kumkum-900);margin-bottom:0.4rem;">Sign In</h1>
+      <p style="color:var(--ink-soft);font-size:0.9rem;margin-bottom:1.3rem;">Access your bridal wishlist, shopping bag, earned quiz coupons, and order history.</p>
+
+      <form method="post" action="{{ url_for('auth.login') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="{{ next_url }}" />
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" required value="{{ email }}" placeholder="patron@example.com" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required placeholder="••••••••" />
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width:100%;">Sign In to Vault</button>
+      </form>
+
+      <p style="text-align:center;font-size:0.88rem;color:var(--ink-soft);margin:1.2rem 0 0;">
+        New to Sri Anandha Jewelers? <a href="{{ url_for('auth.register') }}" style="color:var(--kumkum-800);font-weight:700;">Create Patron Account</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

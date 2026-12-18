@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Insured Bridal Checkout — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.35rem;">Secure Vault Fulfillment</div>
+        <h1 class="section-title">Complete Your Bridal Order</h1>
+      </div>
+    </div>
+
+    <div class="two-col-commerce">
+      <form method="post" action="{{ url_for('shop.checkout') }}" class="panel form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <h3 style="font-size:1.5rem;color:var(--kumkum-900);margin:0;">1. Patron &amp; Delivery Details</h3>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="full_name">Recipient Full Name</label>
+            <input id="full_name" name="full_name" required value="{{ form_data.get('full_name') or current_user.full_name }}" />
+          </div>
+          <div class="field">
+            <label for="phone">Contact Phone</label>
+            <input id="phone" name="phone" required value="{{ form_data.get('phone') or current_user.phone }}" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="delivery_mode">Fulfillment Option</label>
+          <select id="delivery_mode" name="delivery_mode">
+            <option value="insured_courier" {% if form_data.get('delivery_mode') != 'showroom_pickup' %}selected{% endif %}>
+              Armored Insured Doorstep Delivery (Tamper-Proof Vault Seal)
+            </option>
+            <option value="showroom_pickup" {% if form_data.get('delivery_mode') == 'showroom_pickup' %}selected{% endif %}>
+              Private Bridal Vault Pickup — Mylapore Showroom, Chennai
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="address_line">Street Address / Residence</label>
+          <input id="address_line" name="address_line" value="{{ form_data.get('address_line', '') }}" placeholder="House / Flat No., Street, Landmark" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" value="{{ form_data.get('city', '') }}" placeholder="Chennai / Madurai / Bengaluru" />
+          </div>
+          <div class="field">
+            <label for="state">State</label>
+            <input id="state" name="state" value="{{ form_data.get('state', '') }}" placeholder="Tamil Nadu" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="pincode">PIN Code</label>
+            <input id="pincode" name="pincode" value="{{ form_data.get('pincode', '') }}" placeholder="600004" />
+          </div>
+          <div class="field">
+            <label for="payment_method">Payment Settlement</label>
+            <select id="payment_method" name="payment_method">
+              <option value="UPI / NetBanking Vault Escrow">UPI / NetBanking Vault Escrow</option>
+              <option value="RTGS / NEFT Bridal Wire">RTGS / NEFT Bridal Wire</option>
+              <option value="Showroom Card / Gold Exchange Settlement">Showroom Card / Gold Exchange Settlement</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="margin-top:0.5rem;">
+          Confirm Order &amp; Reserve Pieces ({{ summary.grand_total_inr | inr }})
+        </button>
+      </form>
+
+      <div class="panel" style="background:var(--ivory-100);">
+        <h3 style="font-size:1.55rem;color:var(--kumkum-900);margin-bottom:0.8rem;">Order Summary</h3>
+        {% for line in summary.lines %}
+          <div class="summary-row">
+            <span>{{ line.item.name }} &times; {{ line.quantity }}</span>
+            <strong>{{ line.line_total_inr | inr }}</strong>
+          </div>
+        {% endfor %}
+        <div class="summary-row"><span>22K Gold + Making</span><span>{{ summary.pre_discount_total_inr | inr }}</span></div>
+        {% if summary.discount_inr > 0 %}
+          <div class="summary-row" style="color:var(--emerald-800);font-weight:600;">
+            <span>Coupon ({{ summary.applied_coupon.coupon_code }})</span>
+            <span>-{{ summary.discount_inr | inr }}</span>
+          </div>
+        {% endif %}
+        <div class="summary-row"><span>GST (3%)</span><span>{{ summary.gst_inr | inr }}</span></div>
+        <div class="summary-row">
+          <span>Insured Transit</span>
+          <span>{% if summary.shipping_inr == 0 %}Complimentary{% else %}{{ summary.shipping_inr | inr }}{% endif %}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Grand Total</span>
+          <span>{{ summary.grand_total_inr | inr }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

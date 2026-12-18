@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Virtual Jewelry Exhibition Hall — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="hero-exhibition" style="padding:3rem 0 3.2rem;">
+  <div class="container">
+    <div class="eyebrow">Curated Virtual Exhibition</div>
+    <h1 class="hero-title" style="font-size:clamp(2.1rem,3.6vw,3.3rem);margin-bottom:0.7rem;">
+      The <span>Anandha</span> Temple &amp; Bridal Gallery
+    </h1>
+    <p class="hero-lead" style="margin-bottom:0;">
+      Explore our museum-grade pavilions. Click <strong>Curator Plaque</strong> on any exhibit to read its temple lineage and provenance, or open the magnifying loupe view.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="pavilion-tabs">
+      <a href="{{ url_for('main.exhibition') }}" class="tab-pill {% if not active_pavilion %}active{% endif %}">All Pavilions</a>
+      {% for pav in pavilions %}
+        <a href="{{ url_for('main.exhibition', pavilion=pav.id) }}" class="tab-pill {% if active_pavilion == pav.id %}active{% endif %}">
+          {{ pav.title }}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if active_pavilion %}
+      {% for pav in pavilions if pav.id == active_pavilion %}
+        <div class="panel" style="margin-bottom:2rem;background:var(--ivory-100);">
+          <div class="pavilion-era">{{ pav.era }}</div>
+          <h2 style="font-size:1.9rem;color:var(--kumkum-900);margin-bottom:0.35rem;">{{ pav.title }}</h2>
+          <p style="margin:0;color:var(--ink-soft);">{{ pav.subtitle }}</p>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="jewelry-grid">
+      {% for item in items %}
+        <article class="jewelry-card">
+          <div class="card-media">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+            <span class="card-tag">{{ item.origin }}</span>
+            <button
+              class="wish-btn {% if item.item_id in wishlist_ids %}active{% endif %}"
+              data-wishlist-toggle="{{ item.item_id }}"
+              title="Save to Wishlist"
+            >&#9829;</button>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">{{ item.craft_style }}</div>
+            <h3 class="card-title">{{ item.name }}</h3>
+            <p class="card-desc">{{ item.heritage_story[:135] }}{% if item.heritage_story|length > 135 %}...{% endif %}</p>
+            <div class="card-specs">
+              <span>{{ item.weight_grams }} g &bull; {{ item.purity }}</span>
+              <span>{{ item.price_inr | inr }}</span>
+            </div>
+            <div class="card-footer">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                data-exhibit-inspect
+                data-id="{{ item.item_id }}"
+                data-name="{{ item.name }}"
+                data-craft="{{ item.craft_style }}"
+                data-origin="{{ item.origin }}"
+                data-story="{{ item.heritage_story }}"
+                data-weight="{{ item.weight_grams }}"
+                data-purity="{{ item.purity }}"
+                data-price="{{ item.price_inr | inr }}"
+                data-image="{{ item.image_url }}"
+              >Curator Plaque</button>
+              <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}" class="btn btn-maroon btn-sm">Loupe &amp; Acquire</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="exhibitionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <div class="eyebrow" style="color:var(--gold-600);margin:0;">Exhibition Curator Plaque</div>
+      <button type="button" id="closeModalBtn" class="btn btn-outline btn-sm">Close &times;</button>
+    </div>
+    <div class="detail-layout" style="gap:1.5rem;">
+      <img id="modalImg" src="" alt="" style="border-radius:14px;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--border-gold);" />
+      <div>
+        <div id="modalMeta" class="card-meta"></div>
+        <h2 id="modalTitle" style="font-size:1.95rem;color:var(--kumkum-900);margin-bottom:0.7rem;"></h2>
+        <p id="modalStory" style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1rem;"></p>
+        <div id="modalSpecs" class="status-pill" style="margin-bottom:1.25rem;"></div>
+        <div>
+          <a id="modalDetailLink" href="#" class="btn btn-gold">Open Full Loupe &amp; Purchase Page</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

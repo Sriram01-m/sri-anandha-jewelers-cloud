@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Bridal Jewelry Collections — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.35rem;">Online Vault Store</div>
+        <h1 class="section-title">South Indian Bridal Collections</h1>
+        <p class="section-sub">Filter by ornament category, exhibition pavilion, craft style, or budget.</p>
+      </div>
+      <span class="status-pill">{{ items|length }} Piece(s) Shown</span>
+    </div>
+
+    <form class="filter-bar" method="get" action="{{ url_for('main.collections') }}">
+      <div class="field">
+        <label for="q">Search Ornament or Craft</label>
+        <input id="q" name="q" type="search" value="{{ search_query }}" placeholder="e.g. Kemp, Kasu Mala, Peacock, Nagercoil..." />
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="pavilion">Pavilion</label>
+        <select id="pavilion" name="pavilion">
+          <option value="">All Pavilions</option>
+          {% for pav in pavilions %}
+            <option value="{{ pav.id }}" {% if selected_pavilion == pav.id %}selected{% endif %}>{{ pav.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="sort">Sort By</label>
+        <select id="sort" name="sort">
+          <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Curator Featured</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="weight_desc" {% if sort_by == 'weight_desc' %}selected{% endif %}>Gold Weight: High to Low</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="submit" class="btn btn-gold">Filter</button>
+        <a href="{{ url_for('main.collections') }}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+
+    {% if items %}
+      <div class="jewelry-grid">
+        {% for item in items %}
+          <article class="jewelry-card">
+            <div class="card-media">
+              <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+              </a>
+              <span class="card-tag">{{ item.craft_style }}</span>
+              <button
+                class="wish-btn {% if item.item_id in wishlist_ids %}active{% endif %}"
+                data-wishlist-toggle="{{ item.item_id }}"
+                title="Toggle Wishlist"
+              >&#9829;</button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">{{ item.category }} &bull; {{ item.origin }}</div>
+              <h3 class="card-title">
+                <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a>
+              </h3>
+              <p class="card-desc">{{ item.short_desc }}</p>
+              <div class="card-specs">
+                <span>{{ item.weight_grams }} g &bull; 916 Gold</span>
+                <span>{% if item.stock_count > 0 %}{{ item.stock_count }} in Vault{% else %}Sold Out{% endif %}</span>
+              </div>
+              <div class="card-footer">
+                <span class="price-tag">{{ item.price_inr | inr }}</span>
+                <div style="display:flex;gap:0.45rem;">
+                  <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">View</a>
+                  <button class="btn btn-maroon btn-sm" data-cart-add="{{ item.item_id }}" {% if item.stock_count <= 0 %}disabled{% endif %}>
+                    Add to Bag
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel" style="text-align:center;padding:3rem;">
+        <h3>No jewelry pieces matched your current filter.</h3>
+        <p style="color:var(--ink-soft);">Try clearing one of the filters to explore our complete bridal vault.</p>
+        <a href="{{ url_for('main.collections') }}" class="btn btn-gold">Show All Pieces</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

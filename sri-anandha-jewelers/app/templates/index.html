@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Sri Anandha Jewelers — Virtual South Indian Bridal Jewelry Exhibition{% endblock %}
+
+{% block content %}
+<section class="hero-exhibition">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">Mylapore Heritage Vault &bull; Est. 1968</div>
+      <h1 class="hero-title">Sacred <span>22K Temple</span> &amp; Bridal Treasures</h1>
+      <p class="hero-lead">
+        Walk through four curated virtual pavilions of hand-chased Nakshi gold, uncut Burmese Kemp rubies,
+        Kasu Malas, and royal Chettinad heirlooms—crafted for the timeless South Indian bride.
+      </p>
+      <div class="hero-cta-row">
+        <a href="{{ url_for('main.exhibition') }}" class="btn btn-gold">Enter Virtual Exhibition</a>
+        <a href="{{ url_for('main.bridal_studio') }}" class="btn btn-outline-light">Bridal Trousseau Studio</a>
+        <a href="{{ url_for('quiz.quiz_home') }}" class="btn btn-outline-light">Heritage Quiz (Earn up to 12% Off)</a>
+      </div>
+      <div class="hero-metrics">
+        <div>
+          <div class="metric-val">{{ total_pieces }}</div>
+          <div class="metric-label">Curated Exhibition Pieces</div>
+        </div>
+        <div>
+          <div class="metric-val">916 BIS</div>
+          <div class="metric-label">22K Hallmarked Purity</div>
+        </div>
+        <div>
+          <div class="metric-val">Up to 12%</div>
+          <div class="metric-label">Quiz Heritage Privilege</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-frame">
+      <img src="{{ url_for('static', filename='images/hero-bridal.jpg') }}" alt="Sri Anandha South Indian Bridal Temple Jewelry Showcase" />
+      <div class="hero-plaque">
+        <div>
+          <div style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:#e2b862;">Featured Pavilion</div>
+          <div class="font-display" style="font-size:1.25rem;color:#fcf9f3;">Garbhagriha Nakshi &amp; Kemp Suite</div>
+        </div>
+        <a href="{{ url_for('main.collections') }}" class="btn btn-gold btn-sm">Explore Store</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.4rem;">Curated Galleries</div>
+        <h2 class="section-title">Four Virtual Exhibition Pavilions</h2>
+        <p class="section-sub">Each pavilion preserves regional temple iconography, artisan guilds, and centuries-old bridal traditions across Tamil Nadu and Mysuru.</p>
+      </div>
+      <a href="{{ url_for('main.exhibition') }}" class="btn btn-outline">View Full Exhibition Hall</a>
+    </div>
+
+    <div class="pavilion-grid">
+      {% for pav in pavilions %}
+        <article class="pavilion-card">
+          <div>
+            <div class="pavilion-era">{{ pav.era }}</div>
+            <h3 style="font-size:1.45rem;color:var(--kumkum-900);margin-bottom:0.55rem;">{{ pav.title }}</h3>
+            <p style="font-size:0.9rem;color:var(--ink-soft);margin-bottom:1.2rem;">{{ pav.subtitle }}</p>
+          </div>
+          <a href="{{ url_for('main.exhibition', pavilion=pav.id) }}" class="btn btn-maroon btn-sm" style="align-self:flex-start;">
+            Visit Pavilion &rarr;
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-parchment">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.4rem;">Signature Bridal Pieces</div>
+        <h2 class="section-title">Muhurtham Masterpieces</h2>
+        <p class="section-sub">Inspect every piece with our interactive loupe, save favorites to your bridal wishlist, or reserve them directly in your shopping bag.</p>
+      </div>
+      <a href="{{ url_for('main.collections') }}" class="btn btn-gold">Browse All Collections</a>
+    </div>
+
+    <div class="jewelry-grid">
+      {% for item in featured_items %}
+        <article class="jewelry-card">
+          <div class="card-media">
+            <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}">
+              <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+            </a>
+            <span class="card-tag">{{ item.craft_style }}</span>
+            <button
+              class="wish-btn {% if item.item_id in wishlist_ids %}active{% endif %}"
+              data-wishlist-toggle="{{ item.item_id }}"
+              title="Toggle Wishlist"
+              aria-pressed="{{ 'true' if item.item_id in wishlist_ids else 'false' }}"
+            >&#9829;</button>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">{{ item.category }}</div>
+            <h3 class="card-title">
+              <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a>
+            </h3>
+            <p class="card-desc">{{ item.short_desc }}</p>
+            <div class="card-specs">
+              <span>{{ item.weight_grams }} g</span>
+              <span>{{ item.purity }}</span>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag">{{ item.price_inr | inr }}</span>
+              <div style="display:flex;gap:0.45rem;">
+                <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">Inspect</a>
+                <button class="btn btn-maroon btn-sm" data-cart-add="{{ item.item_id }}">Add</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="panel" style="background:linear-gradient(125deg, #390a0e, #541016);color:#fcf9f3;display:grid;grid-template-columns:1.3fr 0.7fr;gap:2rem;align-items:center;">
+      <div>
+        <div class="eyebrow">Interactive Heritage Challenge</div>
+        <h2 style="font-size:2.3rem;color:#f3e2bc;margin-bottom:0.65rem;">Test Your Knowledge of South Indian Bridal Craft</h2>
+        <p style="color:rgba(252,249,243,0.84);max-width:58ch;margin-bottom:1.25rem;">
+          Answer 7 curated questions on temple jewelry iconography, Nagercoil Kemp artistry, Kasu Mala symbolism,
+          and Netti Chutti traditions to unlock a personal single-use discount coupon worth up to 12% off your order.
+        </p>
+        <a href="{{ url_for('quiz.quiz_home') }}" class="btn btn-gold">Take the Heritage Quiz Now</a>
+      </div>
+      <div class="coupon-ticket">
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;">Top Patron Reward</div>
+        <div class="font-display" style="font-size:2.1rem;color:#e2b862;margin:0.3rem 0;">12% Bridal Privilege</div>
+        <p style="font-size:0.86rem;margin:0;color:rgba(243,226,188,0.85);">
+          Minted securely in Amazon DynamoDB and redeemable instantly at checkout.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

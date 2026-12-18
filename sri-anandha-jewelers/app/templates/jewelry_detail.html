@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:1.4rem;font-size:0.86rem;color:var(--ink-soft);">
+      <a href="{{ url_for('main.index') }}">Home</a> &rsaquo;
+      <a href="{{ url_for('main.collections', category=item.category) }}">{{ item.category }}</a> &rsaquo;
+      <strong>{{ item.name }}</strong>
+    </div>
+
+    <div class="detail-layout">
+      <div>
+        <div class="loupe-stage" id="loupeStage">
+          <img id="loupeImg" src="{{ item.image_url }}" alt="{{ item.name }}" />
+          <div class="loupe-hint">Move cursor over piece for 1.85&times; artisan loupe inspection</div>
+        </div>
+        <div class="panel" style="margin-top:1.25rem;background:var(--ivory-100);">
+          <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.35rem;">Exhibition Provenance &amp; Lore</div>
+          <p style="margin:0;color:var(--ink);font-size:0.95rem;">{{ item.heritage_story }}</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="card-meta">{{ pavilion_info.title }} &bull; {{ item.item_id }}</div>
+        <h1 style="font-size:2.35rem;color:var(--kumkum-900);margin-bottom:0.5rem;">{{ item.name }}</h1>
+        <p style="color:var(--ink-soft);margin-bottom:1rem;">{{ item.short_desc }}</p>
+
+        <div style="display:flex;align-items:baseline;gap:1rem;margin-bottom:0.6rem;">
+          <span class="price-tag" style="font-size:2.1rem;">{{ item.price_inr | inr }}</span>
+          <span style="font-size:0.86rem;color:var(--ink-soft);">+ {{ item.making_charge_inr | inr }} artisan making charges</span>
+        </div>
+
+        {% if item.stock_count > 0 %}
+          <span class="status-pill emerald">In Mylapore Vault &bull; {{ item.stock_count }} Available</span>
+        {% else %}
+          <span class="status-pill">Currently Reserved</span>
+        {% endif %}
+
+        <div class="spec-table">
+          <div class="spec-box">
+            <div class="spec-label">Gold Purity</div>
+            <div class="spec-value">{{ item.purity }}</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-label">Gross Gold Weight</div>
+            <div class="spec-value">{{ item.weight_grams }} grams</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-label">Craft Lineage</div>
+            <div class="spec-value">{{ item.craft_style }}</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-label">Artisan Origin</div>
+            <div class="spec-value">{{ item.origin }}</div>
+          </div>
+          <div class="spec-box" style="grid-column:span 2;">
+            <div class="spec-label">Precious Gemstones</div>
+            <div class="spec-value">{{ item.gemstones }}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;">
+          {% if current_user %}
+            <form method="post" action="{{ url_for('shop.cart_add', item_id=item.item_id) }}" style="display:flex;gap:0.6rem;flex:1;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="number" name="quantity" value="1" min="1" max="{{ [item.stock_count, 1] | max }}" style="width:74px;padding:0.65rem;border-radius:999px;border:1px solid #d8cbb9;text-align:center;" />
+              <button type="submit" class="btn btn-gold" style="flex:1;" {% if item.stock_count <= 0 %}disabled{% endif %}>
+                Add to Bridal Bag
+              </button>
+            </form>
+            <form method="post" action="{{ url_for('shop.wishlist_toggle', item_id=item.item_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-outline">
+                {% if in_wishlist %}&#9829; Saved in Wishlist{% else %}&#9825; Save to Wishlist{% endif %}
+              </button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-gold" style="flex:1;">Sign In to Add to Bag or Wishlist</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if pairings %}
+      <div style="margin-top:3.5rem;">
+        <h2 class="section-title" style="font-size:2rem;margin-bottom:1.2rem;">Complementary Muhurtham Pairings</h2>
+        <div class="jewelry-grid">
+          {% for pair in pairings %}
+            <article class="jewelry-card">
+              <div class="card-media">
+                <a href="{{ url_for('main.jewelry_detail', item_id=pair.item_id) }}">
+                  <img src="{{ pair.image_url }}" alt="{{ pair.name }}" loading="lazy" />
+                </a>
+                <span class="card-tag">{{ pair.category }}</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title"><a href="{{ url_for('main.jewelry_detail', item_id=pair.item_id) }}">{{ pair.name }}</a></h3>
+                <div class="card-footer">
+                  <span class="price-tag">{{ pair.price_inr | inr }}</span>
+                  <a href="{{ url_for('main.jewelry_detail', item_id=pair.item_id) }}" class="btn btn-outline btn-sm">Inspect</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

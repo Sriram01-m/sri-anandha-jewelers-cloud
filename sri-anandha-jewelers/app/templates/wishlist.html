@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Bridal Wishlist — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.35rem;">Saved Treasures</div>
+        <h1 class="section-title">Your Bridal Wishlist</h1>
+        <p class="section-sub">Curate heirloom ornaments for your Muhurtham and move them to your shopping bag whenever you are ready.</p>
+      </div>
+      <a href="{{ url_for('main.collections') }}" class="btn btn-outline">Continue Exploring</a>
+    </div>
+
+    {% if items %}
+      <div class="jewelry-grid">
+        {% for item in items %}
+          <article class="jewelry-card">
+            <div class="card-media">
+              <a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" />
+              </a>
+              <span class="card-tag">{{ item.craft_style }}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">{{ item.category }}</div>
+              <h3 class="card-title"><a href="{{ url_for('main.jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+              <div class="card-specs">
+                <span>{{ item.weight_grams }} g &bull; {{ item.purity }}</span>
+                <span>{{ item.price_inr | inr }}</span>
+              </div>
+              <div class="card-footer" style="gap:0.5rem;">
+                <form method="post" action="{{ url_for('shop.cart_add', item_id=item.item_id) }}" style="flex:1;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="move_from_wishlist" value="1" />
+                  <button type="submit" class="btn btn-gold btn-sm" style="width:100%;">Move to Bag</button>
+                </form>
+                <form method="post" action="{{ url_for('shop.wishlist_toggle', item_id=item.item_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-danger-soft btn-sm">Remove</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel" style="text-align:center;padding:3rem;">
+        <h2>Your Bridal Wishlist is Empty</h2>
+        <p style="color:var(--ink-soft);margin-bottom:1.3rem;">Tap the heart icon on any exhibition piece to shortlist ornaments for your bridal suite.</p>
+        <a href="{{ url_for('main.exhibition') }}" class="btn btn-gold">Explore Virtual Exhibition</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Traditional South Indian Jewelry Heritage Quiz — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="hero-exhibition" style="padding:2.8rem 0 3rem;">
+  <div class="container">
+    <div class="eyebrow">Cultural Engagement &amp; Rewards</div>
+    <h1 class="hero-title" style="font-size:clamp(2rem,3.4vw,3.1rem);margin-bottom:0.6rem;">
+      South Indian <span>Bridal Heritage</span> Quiz
+    </h1>
+    <p class="hero-lead" style="margin-bottom:0;">
+      Score 85%+ for <strong>12% off</strong>, 55%+ for <strong>8% off</strong>, or participate to unlock <strong>5% off</strong>—instantly minted as a personal single-use coupon.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="two-col-commerce">
+      <div>
+        {% if result %}
+          <div class="panel" style="margin-bottom:1.6rem;border-width:2px;background:var(--ivory-100);">
+            <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.3rem;">Quiz Result</div>
+            <h2 style="font-size:2rem;color:var(--kumkum-900);margin-bottom:0.4rem;">
+              You Scored {{ result.attempt.score }} / {{ result.attempt.total_questions }} ({{ result.attempt.percentage }}%)
+            </h2>
+            <p style="margin-bottom:1rem;color:var(--ink-soft);">Tier Unlocked: <strong>{{ result.coupon.tier_name }}</strong></p>
+
+            <div class="coupon-ticket" style="margin-bottom:1.2rem;">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;align-items:center;">
+                <div>
+                  <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.1em;">Your Minted Heritage Coupon</div>
+                  <div class="coupon-code-pill" style="margin-top:0.4rem;">{{ result.coupon.coupon_code }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="font-display" style="font-size:2rem;color:#e2b862;">{{ result.coupon.discount_percent }}% OFF</div>
+                  <div style="font-size:0.8rem;">Max ₹{{ result.coupon.max_discount_inr }} &bull; Min order {{ result.coupon.min_order_inr | inr }}</div>
+                </div>
+              </div>
+              <form method="post" action="{{ url_for('shop.apply_coupon') }}" style="margin-top:1rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="coupon_code" value="{{ result.coupon.coupon_code }}" />
+                <button type="submit" class="btn btn-gold btn-sm">Apply Coupon to My Shopping Bag</button>
+              </form>
+            </div>
+
+            <h3 style="font-size:1.35rem;margin-bottom:0.75rem;">Curator Explanations</h3>
+            {% for r in result.review %}
+              <div class="spec-box" style="margin-bottom:0.6rem;">
+                <div style="font-weight:600;color:var(--kumkum-900);">{{ loop.index }}. {{ r.question }}</div>
+                <div style="font-size:0.85rem;margin-top:0.25rem;">
+                  {% if r.is_correct %}
+                    <span style="color:var(--emerald-800);font-weight:700;">&#10003; Correct: {{ r.correct_text }}</span>
+                  {% else %}
+                    <span style="color:#8f1d24;font-weight:700;">&times; Your Answer: {{ r.chosen_text }}</span> &bull;
+                    <span style="color:var(--emerald-800);font-weight:700;">Answer: {{ r.correct_text }}</span>
+                  {% endif %}
+                </div>
+                <div style="font-size:0.83rem;color:var(--ink-soft);margin-top:0.25rem;">{{ r.explanation }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('quiz.quiz_submit') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          {% for q in questions %}
+            <div class="quiz-card">
+              <div style="font-size:0.75rem;text-transform:uppercase;color:var(--gold-600);font-weight:700;margin-bottom:0.25rem;">
+                Question {{ loop.index }} of {{ questions|length }}
+              </div>
+              <h3 style="font-size:1.25rem;color:var(--kumkum-900);margin-bottom:0.6rem;">{{ q.question }}</h3>
+              {% set q_id = q.id %}
+              {% for opt in q.options %}
+                <label class="quiz-option">
+                  <input type="radio" name="{{ q_id }}" value="{{ loop.index0 }}" required />
+                  <span>{{ opt }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          {% if current_user %}
+            <button type="submit" class="btn btn-gold" style="width:100%;">Submit Answers &amp; Claim Heritage Coupon</button>
+          {% else %}
+            <a href="{{ url_for('auth.login', next=url_for('quiz.quiz_home')) }}" class="btn btn-gold" style="width:100%;">
+              Sign In to Submit Quiz &amp; Mint Coupon
+            </a>
+          {% endif %}
+        </form>
+      </div>
+
+      <div class="form-grid">
+        <div class="panel" style="background:var(--ivory-100);">
+          <h3 style="font-size:1.5rem;color:var(--kumkum-900);margin-bottom:0.7rem;">Reward Tiers</h3>
+          <div class="summary-row"><span>6–7 Correct (85%+)</span><strong>12% Off (Up to ₹35,000)</strong></div>
+          <div class="summary-row"><span>4–5 Correct (55%+)</span><strong>8% Off (Up to ₹22,000)</strong></div>
+          <div class="summary-row"><span>0–3 Correct</span><strong>5% Off (Up to ₹12,000)</strong></div>
+        </div>
+
+        {% if current_user %}
+          <div class="panel">
+            <h3 style="font-size:1.5rem;color:var(--kumkum-900);margin-bottom:0.8rem;">Your Earned Coupons</h3>
+            {% if past_coupons %}
+              {% for c in past_coupons %}
+                <div class="spec-box" style="margin-bottom:0.65rem;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>{{ c.coupon_code }}</strong>
+                    <span class="status-pill {% if not c.is_used %}emerald{% endif %}">
+                      {% if c.is_used %}Redeemed{% else %}{{ c.discount_percent }}% Active{% endif %}
+                    </span>
+                  </div>
+                  <div style="font-size:0.8rem;color:var(--ink-soft);margin-top:0.25rem;">
+                    {{ c.tier_name }} &bull; Min order {{ c.min_order_inr | inr }}
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p style="font-size:0.88rem;color:var(--ink-soft);margin:0;">Complete the quiz on the left to mint your first coupon.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

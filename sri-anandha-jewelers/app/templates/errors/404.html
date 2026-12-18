@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found — Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:580px;text-align:center;">
+    <div class="panel">
+      <div class="eyebrow" style="color:var(--gold-600);">Exhibition Notice</div>
+      <h1 style="font-size:2.4rem;color:var(--kumkum-900);">404 — Ornament Not Found</h1>
+      <p style="color:var(--ink-soft);">The requested gallery or heirloom piece could not be found in our vault.</p>
+      <a href="{{ url_for('main.collections') }}" class="btn btn-gold">Browse Collections</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

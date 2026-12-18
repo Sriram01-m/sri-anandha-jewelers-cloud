@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Bridal Trousseau Pairing Studio — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" id="bridalStudioApp">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.35rem;">Interactive Muhurtham Planner</div>
+        <h1 class="section-title">Bridal Trousseau Pairing Studio</h1>
+        <p class="section-sub">Compose your complete South Indian bridal ensemble across traditional ornament tiers and calculate live gold weight &amp; investment.</p>
+      </div>
+    </div>
+
+    <div class="two-col-commerce">
+      <div class="panel form-grid">
+        {% set slot_labels = [
+          ('headpiece', '1. Headpiece & Netti Chutti'),
+          ('necklace', '2. Short Collar / Kasu Mala'),
+          ('haram', '3. Long Bridal Haram'),
+          ('earrings', '4. Jhumkas & Mattal'),
+          ('waistbelt', '5. Oddiyanam Waistbelt'),
+          ('bangles', '6. Vanki & Bridal Bangles')
+        ] %}
+        {% for slot_key, slot_title in slot_labels %}
+          <div class="field">
+            <label for="slot_{{ slot_key }}">{{ slot_title }}</label>
+            <select id="slot_{{ slot_key }}" data-studio-slot="{{ slot_key }}">
+              <option value="">— Skip this tier —</option>
+              {% for item in slots[slot_key] %}
+                <option
+                  value="{{ item.item_id }}"
+                  data-name="{{ item.name }}"
+                  data-price="{{ item.price_inr }}"
+                  data-weight="{{ item.weight_grams }}"
+                  {% if loop.first %}selected{% endif %}
+                >
+                  {{ item.name }} ({{ item.weight_grams }}g) — {{ item.price_inr | inr }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="panel" style="background:var(--ivory-100);">
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.4rem;">Your Curated Ensemble</div>
+        <h2 style="font-size:1.85rem;color:var(--kumkum-900);margin-bottom:1rem;">Trousseau Summary</h2>
+        <div id="studioPreviewList" style="margin-bottom:1rem;"></div>
+        <div class="summary-row">
+          <span>Combined Gold Weight</span>
+          <strong id="studioTotalWeight">0.0 g</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Gold Value</span>
+          <span id="studioTotalPrice">₹0</span>
+        </div>
+        <button type="button" id="studioAddSetBtn" class="btn btn-gold" style="width:100%;margin-top:1rem;">
+          Add Complete Ensemble to Bag
+        </button>
+        <p style="font-size:0.8rem;color:var(--ink-soft);margin-top:0.75rem;">
+          Tip: Complete our <a href="{{ url_for('quiz.quiz_home') }}" style="text-decoration:underline;color:var(--kumkum-800);">Heritage Quiz</a> to unlock up to 12% off your bridal ensemble.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

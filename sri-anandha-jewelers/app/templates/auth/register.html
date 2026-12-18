@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Register Patron Account — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:520px;">
+    <div class="panel">
+      <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.3rem;">Join Our Heritage Circle</div>
+      <h1 style="font-size:2.1rem;color:var(--kumkum-900);margin-bottom:0.4rem;">Create Patron Account</h1>
+      <p style="color:var(--ink-soft);font-size:0.9rem;margin-bottom:1.3rem;">Register to curate your bridal wishlist, earn heritage quiz coupons, and reserve heirloom jewelry.</p>
+
+      <form method="post" action="{{ url_for('auth.register') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" required value="{{ form_data.get('full_name', '') }}" placeholder="Ananya Krishnan" />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" required value="{{ form_data.get('email', '') }}" placeholder="ananya@example.com" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" required value="{{ form_data.get('phone', '') }}" placeholder="+91 98400 12345" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required minlength="8" placeholder="Min 8 chars + number" />
+          </div>
+          <div class="field">
+            <label for="confirm_password">Confirm Password</label>
+            <input id="confirm_password" name="confirm_password" type="password" required minlength="8" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width:100%;">Create Account</button>
+      </form>
+
+      <p style="text-align:center;font-size:0.88rem;color:var(--ink-soft);margin:1.2rem 0 0;">
+        Already registered? <a href="{{ url_for('auth.login') }}" style="color:var(--kumkum-800);font-weight:700;">Sign In</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

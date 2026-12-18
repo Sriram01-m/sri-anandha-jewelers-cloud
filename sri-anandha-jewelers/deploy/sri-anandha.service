@@ -1,0 +1,18 @@
+[Unit]
+Description=Sri Anandha Jewelers Gunicorn WSGI Service
+After=network.target
+
+[Service]
+Type=simple
+User=srianandha
+Group=srianandha
+WorkingDirectory=/opt/sri-anandha-jewelers
+EnvironmentFile=/opt/sri-anandha-jewelers/.env
+ExecStart=/opt/sri-anandha-jewelers/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --timeout 60 wsgi:app
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

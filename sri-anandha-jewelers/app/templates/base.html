@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}Sri Anandha Jewelers — Virtual Bridal Exhibition & Store{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <div class="heritage-topbar">
+    BIS 916 Hallmarked 22K Temple Gold &bull; Complimentary Insured Vault Delivery Over ₹1,50,000 &bull; Take the Heritage Quiz for up to 12% Off
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">
+        <div class="brand-crest">SA</div>
+        <div>
+          <div class="brand-title">Sri Anandha Jewelers</div>
+          <div class="brand-sub">Virtual Bridal Exhibition</div>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu">&#9776;</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{{ url_for('main.exhibition') }}" class="{% if request.endpoint == 'main.exhibition' %}active{% endif %}">Exhibition Hall</a>
+        <a href="{{ url_for('main.collections') }}" class="{% if request.endpoint == 'main.collections' %}active{% endif %}">Collections</a>
+        <a href="{{ url_for('main.bridal_studio') }}" class="{% if request.endpoint == 'main.bridal_studio' %}active{% endif %}">Bridal Studio</a>
+        <a href="{{ url_for('quiz.quiz_home') }}" class="{% if request.endpoint and request.endpoint.startswith('quiz.') %}active{% endif %}">Heritage Quiz</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}">Curator Console</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('shop.wishlist') }}" class="icon-pill" title="Bridal Wishlist">
+          &#9825; <span class="badge-count" id="navWishlistCount">{{ wishlist_count }}</span>
+        </a>
+        <a href="{{ url_for('shop.cart') }}" class="icon-pill" title="Shopping Bag">
+          Bag <span class="badge-count" id="navCartCount">{{ cart_count }}</span>
+        </a>
+        {% if current_user %}
+          <a href="{{ url_for('auth.profile') }}" class="icon-pill">{{ current_user.full_name.split()[0] }}</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-gold btn-sm">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-heading">Sri Anandha Jewelers</div>
+          <p style="font-size:0.9rem;max-width:38ch;">
+            Preserving centuries of South Indian Nakshi, Kemp, and Kundan bridal artistry—curated online
+            from our Mylapore heritage vault on Amazon Web Services.
+          </p>
+          <span class="status-pill" style="background:rgba(226,184,98,0.12);color:#e2b862;">
+            Storage: {{ storage_backend | upper }}
+          </span>
+        </div>
+        <div>
+          <div class="footer-heading">Exhibition</div>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('main.exhibition') }}">Virtual Galleries</a></li>
+            <li><a href="{{ url_for('main.collections') }}">All Bridal Pieces</a></li>
+            <li><a href="{{ url_for('main.bridal_studio') }}">Bridal Trousseau Studio</a></li>
+            <li><a href="{{ url_for('quiz.quiz_home') }}">Heritage Quiz &amp; Coupons</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Patron Services</div>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('auth.profile') }}">Orders &amp; Coupons</a></li>
+            <li><a href="{{ url_for('shop.wishlist') }}">Bridal Wishlist</a></li>
+            <li><a href="{{ url_for('shop.cart') }}">Shopping Bag</a></li>
+            <li><a href="{{ url_for('main.health') }}">AWS Health Status</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Mylapore Flagship</div>
+          <p style="font-size:0.86rem;margin:0;">
+            24 Luz Church Road, Mylapore<br />
+            Chennai, Tamil Nadu 600004<br />
+            Private Bridal Appointments: 10 AM – 8 PM IST
+          </p>
+        </div>
+      </div>
+      <div style="padding-top:1.4rem;font-size:0.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.8rem;">
+        <span>&copy; 2026 Sri Anandha Jewelers. All rights reserved.</span>
+        <span>Secured with HMAC CSRF, PBKDF2 Auth &amp; AWS IAM RBAC.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-box" id="sajToast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Patron Profile — Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="panel" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:2rem;background:var(--ivory-100);">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-600);margin-bottom:0.25rem;">Patron Account &bull; {{ current_user.user_id }}</div>
+        <h1 style="font-size:2.1rem;color:var(--kumkum-900);margin-bottom:0.25rem;">{{ current_user.full_name }}</h1>
+        <div style="color:var(--ink-soft);font-size:0.9rem;">
+          {{ current_user.email }} &bull; {{ current_user.phone }} &bull;
+          <span class="status-pill emerald">RBAC Role: {{ current_user.role | upper }}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-maroon btn-sm">Open Curator Console</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="two-col-commerce">
+      <div class="panel">
+        <h2 style="font-size:1.7rem;color:var(--kumkum-900);margin-bottom:1rem;">Order History</h2>
+        {% if orders %}
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+                <tr>
+                  <td><strong>{{ order.order_id }}</strong></td>
+                  <td>{{ order['items'] | length }} piece(s)</td>
+                  <td>{{ order.total_inr | inr }}</td>
+                  <td><span class="status-pill emerald">{{ order.status }}</span></td>
+                  <td><a href="{{ url_for('shop.order_confirmation', order_id=order.order_id) }}" class="btn btn-outline btn-sm">Receipt</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p style="color:var(--ink-soft);">You have not placed any bridal orders yet.</p>
+          <a href="{{ url_for('main.collections') }}" class="btn btn-gold btn-sm">Explore Collections</a>
+        {% endif %}
+      </div>
+
+      <div class="form-grid">
+        <div class="panel">
+          <h2 style="font-size:1.6rem;color:var(--kumkum-900);margin-bottom:0.8rem;">Heritage Quiz Coupons</h2>
+          {% if coupons %}
+            {% for c in coupons %}
+              <div class="spec-box" style="margin-bottom:0.65rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>{{ c.coupon_code }}</strong>
+                  <span class="status-pill {% if not c.is_used %}emerald{% endif %}">
+                    {% if c.is_used %}Used{% else %}{{ c.discount_percent }}% Active{% endif %}
+                  </span>
+                </div>
+                <div style="font-size:0.8rem;color:var(--ink-soft);margin-top:0.25rem;">
+                  {{ c.tier_name }} &bull; Min {{ c.min_order_inr | inr }}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--ink-soft);font-size:0.9rem;">No coupons earned yet.</p>
+            <a href="{{ url_for('quiz.quiz_home') }}" class="btn btn-maroon btn-sm">Take Heritage Quiz</a>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:1.5rem;color:var(--kumkum-900);margin-bottom:0.7rem;">Quiz Attempts</h2>
+          {% if attempts %}
+            {% for a in attempts %}
+              <div class="summary-row">
+                <span>Score {{ a.score }}/{{ a.total_questions }} ({{ a.percentage }}%)</span>
+                <strong>{{ a.coupon_code }}</strong>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--ink-soft);font-size:0.88rem;margin:0;">No quiz attempts recorded.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

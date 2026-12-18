@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error — Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:580px;text-align:center;">
+    <div class="panel">
+      <div class="eyebrow" style="color:var(--gold-600);">Vault Service Notice</div>
+      <h1 style="font-size:2.4rem;color:var(--kumkum-900);">Something Went Wrong</h1>
+      <p style="color:var(--ink-soft);">We encountered an unexpected error while serving your request. Please try again shortly.</p>
+      <a href="{{ url_for('main.index') }}" class="btn btn-gold">Return Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
